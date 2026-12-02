@@ -1,0 +1,35 @@
+# Demo graph: 14 vertices, two weak components, cycles, and every DFS edge type.
+directed
+node A 80 260
+node B 220 140
+node C 220 380
+node D 360 260
+node E 500 140
+node F 360 470
+node G 500 380
+node H 640 470
+node I 640 140
+node J 780 70
+node K 780 230
+node L 860 400
+node M 990 330
+node N 990 480
+A B
+A C
+A E
+B D
+C D
+C F
+D E
+E B
+E I
+F G
+G H
+H F
+G D
+I J
+J K
+K I
+L M
+L N
+M N

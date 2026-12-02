@@ -1,0 +1,18 @@
+# Component 1 has the cycle A-B-C-D-A (DFS finds a back edge).
+# Component 2 (F-G-H) is a path, so it is a tree.
+undirected
+node A 120 120
+node B 280 70
+node C 330 230
+node D 160 280
+node E 480 300
+node F 560 90
+node G 700 160
+node H 640 300
+A B
+B C
+C D
+D A
+C E
+F G
+G H

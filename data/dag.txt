@@ -1,0 +1,12 @@
+# A small DAG. DFS from A then B gives topological order B, D, A, C, E.
+directed
+node A 120 90
+node B 380 90
+node C 200 250
+node D 460 250
+node E 330 400
+A C
+B C
+B D
+C E
+D E

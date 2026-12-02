@@ -1,0 +1,11 @@
+# Three connected components: {1,2,3}, {4,5} and the isolated vertex {6}.
+undirected
+node 1 120 120
+node 2 270 70
+node 3 270 220
+node 4 450 120
+node 5 600 120
+node 6 525 250
+1 2
+2 3
+4 5

@@ -1,0 +1,14 @@
+# Edge cases in one small graph (used in the demo and the tests):
+#   * a self-loop A->A      -> DFS calls it a BACK edge; topological sort is refused (cycle A→A)
+#   * a duplicate edge A B  -> kept once, with a warning
+#   * an isolated vertex D  -> its own DFS tree, its own SCC, "not reachable" from A in BFS
+#   * a sink C              -> no out-edges at all
+directed
+node A 140 120
+node B 340 120
+node C 540 120
+node D 340 300
+A A
+A B
+A B
+B C

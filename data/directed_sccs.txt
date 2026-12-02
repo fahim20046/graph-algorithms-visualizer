@@ -1,0 +1,23 @@
+# Three strongly connected components: {A,B,C}, {D,E,F,G}, {H,I}
+directed
+node A 90 150
+node B 220 70
+node C 220 230
+node D 380 230
+node E 380 70
+node F 530 70
+node G 530 230
+node H 680 150
+node I 830 150
+A B
+B C
+C A
+D E
+E F
+F G
+G D
+H I
+I H
+C D
+B E
+G H

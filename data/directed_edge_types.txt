@@ -1,0 +1,12 @@
+# Shows every DFS edge type when DFS starts at A (forest scope):
+#   tree A->B, B->C   back C->A   forward A->C   cross D->B
+directed
+node A 130 150
+node B 330 150
+node C 230 310
+node D 530 150
+A B
+B C
+A C
+C A
+D B
