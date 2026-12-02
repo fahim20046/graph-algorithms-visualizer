@@ -14,7 +14,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from . import api
 
-HOST = "127.0.0.1"
+HOST = "127.0.0.1"          # normal use: only this computer can connect
+PUBLIC_HOST = "0.0.0.0"     # hosting mode (e.g. Render): accept visitors from the internet
 WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 MAX_BODY = 2_000_000  # 2 MB is far more than any teaching graph needs
 
@@ -28,6 +29,8 @@ class Handler(SimpleHTTPRequestHandler):
         ".svg": "image/svg+xml",
         ".html": "text/html",
     }
+
+    public = False  # True in hosting mode: big graphs are refused so one visitor cannot hog the server
 
     def log_message(self, format: str, *args) -> None:  # noqa: A002 - stdlib signature
         return  # keep the console quiet during the demo
@@ -69,6 +72,11 @@ class Handler(SimpleHTTPRequestHandler):
             self._send_json({"ok": False, "error": "request body must be a JSON object"}, 400)
             return
         text = str(payload.get("text", ""))
+        if self.public and self.path in ("/api/parse", "/api/run"):
+            problem = api.public_size_problem(text)
+            if problem:
+                self._send_json({"ok": False, "error": problem})
+                return
         if self.path == "/api/parse":
             self._send_json(api.parse_graph(text))
         elif self.path == "/api/run":
@@ -90,7 +98,7 @@ class Handler(SimpleHTTPRequestHandler):
             sizes = payload.get("sizes")
             self._send_json(api.benchmark(
                 str(payload.get("algo", "dfs")),
-                sizes if isinstance(sizes, list) else None,
+                sizes if isinstance(sizes, list) and not self.public else None,
                 payload.get("edges_per_vertex", 2.0), payload.get("directed", True)))
         else:
             self._send_json({"ok": False, "error": "unknown endpoint"}, 404)
@@ -108,6 +116,8 @@ def find_free_port(start: int = 8765, attempts: int = 50) -> int:
     raise RuntimeError(f"no free port found between {start} and {start + attempts - 1}")
 
 
-def make_server(port: int) -> ThreadingHTTPServer:
-    handler = partial(Handler, directory=WEB_DIR)
-    return ThreadingHTTPServer((HOST, port), handler)
+def make_server(port: int, public: bool = False) -> ThreadingHTTPServer:
+    """Local mode (default) binds 127.0.0.1. Hosting mode binds 0.0.0.0 and limits graph size."""
+    handler_class = type("PublicHandler", (Handler,), {"public": True}) if public else Handler
+    handler = partial(handler_class, directory=WEB_DIR)
+    return ThreadingHTTPServer((PUBLIC_HOST if public else HOST, port), handler)

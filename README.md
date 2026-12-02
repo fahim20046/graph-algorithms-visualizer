@@ -27,7 +27,7 @@ the animation. Without a `log`, the algorithms just compute the answer.
   [docs/COMPLEXITY.md](docs/COMPLEXITY.md).
 * **Empirical check:** `python -m algorithms.complexity_check` (time vs input size, and hash-table
   probes vs load factor).
-* **Tests:** 74 unit tests, including edge cases (empty graph, single vertex, self-loop,
+* **Tests:** 76 unit tests, including edge cases (empty graph, single vertex, self-loop,
   duplicate edge, isolated vertex, empty queue/heap, all keys in one hash bucket).
 
 ## Requirements
@@ -43,6 +43,21 @@ python run.py
 
 This starts a local server on `127.0.0.1` (first free port from 8765) and opens your browser.
 Press `Ctrl+C` to stop. Use `python run.py --no-browser` to start the server without opening a tab.
+
+## Put it online (Render, free)
+
+1. Sign in at [render.com](https://render.com) with your GitHub account.
+2. Click **New → Blueprint**, pick this repository and click **Apply**. Render reads
+   `render.yaml` and starts the site (the first build takes a few minutes).
+3. Your link looks like `https://graph-algorithms-visualizer.onrender.com`. Every `git push`
+   updates it automatically.
+
+How it works: Render sets the `PORT` environment variable. When `run.py` sees it, it starts in
+**hosting mode**: it listens on `0.0.0.0:$PORT` (so visitors can reach it), does not open a
+browser, and refuses graphs over 300 vertices / 3000 edges so one visitor cannot overload the
+free server. Without `PORT`, `python run.py` behaves exactly as before (127.0.0.1 only).
+On the free plan the site sleeps after about 15 minutes without visitors; the next visit takes
+up to a minute to wake it.
 
 ## Tests
 
@@ -160,7 +175,9 @@ pro 2/
     benchmark.py            list vs matrix edge checks (Speed chart button)
     make_learn.py           regenerates LEARN.md from real program output
     web/                    index.html, css/, js/ (drawing, panels, player, editor, export)
-  run.py                    starts the app
+  run.py                    starts the app (local mode, or hosting mode when PORT is set)
+  render.yaml               settings for hosting on render.com
+  requirements.txt          empty on purpose: standard library only
   data/                     sample graphs
   tests/                    unittest suite
   docs/COMPLEXITY.md        Big-O of every core operation + empirical results

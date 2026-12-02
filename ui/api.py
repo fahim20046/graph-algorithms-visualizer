@@ -74,6 +74,25 @@ def _structure(graph) -> dict:
             "reversed_list": reversed_lists, "reversed_matrix": reversed_matrix}
 
 
+MAX_PUBLIC_CHARS = 100_000
+MAX_PUBLIC_VERTICES = 300
+MAX_PUBLIC_EDGES = 3000
+
+
+def public_size_problem(text: str) -> str | None:
+    """In hosting mode, refuse graphs too big to animate (the trace stores a snapshot per step)."""
+    if len(text) > MAX_PUBLIC_CHARS:
+        return f"This online demo accepts files up to {MAX_PUBLIC_CHARS:,} characters."
+    try:
+        data = read_graph(text)
+    except ParseError:
+        return None  # let the normal code report the parse error with its line number
+    if len(data.nodes) > MAX_PUBLIC_VERTICES or len(data.edges) > MAX_PUBLIC_EDGES:
+        return (f"This online demo handles up to {MAX_PUBLIC_VERTICES} vertices and "
+                f"{MAX_PUBLIC_EDGES} edges. Run the project locally for bigger graphs.")
+    return None
+
+
 def _error(message: str) -> dict:
     return {"ok": False, "error": message}
 

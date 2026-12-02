@@ -79,3 +79,35 @@ class ServerSmokeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HostingModeTests(unittest.TestCase):
+    """python run.py stays private; hosting mode (PORT set) is public but size-limited."""
+
+    def test_local_mode_binds_only_this_computer(self):
+        server = make_server(find_free_port(8765))
+        try:
+            self.assertEqual(server.server_address[0], "127.0.0.1")
+        finally:
+            server.server_close()
+
+    def test_public_mode_refuses_huge_graphs(self):
+        server = make_server(find_free_port(8765), public=True)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            self.assertEqual(server.server_address[0], "0.0.0.0")
+            big = "directed\n" + "".join(f"{i} {i + 1}\n" for i in range(400))
+            small = sample_text("dag.txt")
+            for text, ok in ((big, False), (small, True)):
+                request = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/run", method="POST",
+                    data=json.dumps({"text": text, "algo": "bfs"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(request, timeout=10) as response:
+                    body = json.loads(response.read())
+                self.assertEqual(body["ok"], ok, body.get("error"))
+        finally:
+            server.shutdown()
+            server.server_close()
